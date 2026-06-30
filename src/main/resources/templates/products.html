@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="layout1">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Products</title>
+</head>
+
+<body>
+
+<div class="container mt-4" layout:fragment="content1">
+
+    <h3 class="mb-3">Products Management</h3>
+
+    <!-- Recherche -->
+    <form method="get" th:action="@{/user/index}" class="row mb-3">
+        <div class="col-md-6">
+            <input type="text"
+                   name="keyword"
+                   class="form-control"
+                   placeholder="Search by product name..."
+                   th:value="${keyword}">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+        </div>
+    </form>
+
+    <!-- Nouveau produit -->
+    <div class="mb-3" sec:authorize="hasRole('ADMIN')">
+        <a class="btn btn-success"
+           th:href="@{/admin/newProduct}">
+            + New Product
+        </a>
+    </div>
+
+    <!-- Tableau -->
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Quantity</th>
+
+            <th sec:authorize="hasRole('ADMIN')">
+                Actions
+            </th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="p : ${productList}">
+
+            <td th:text="${p.id}"></td>
+
+            <td th:text="${p.name}"></td>
+
+            <td th:text="${p.price}"></td>
+
+            <td th:text="${p.quantity}"></td>
+
+            <td sec:authorize="hasRole('ADMIN')">
+
+                <a class="btn btn-warning btn-sm"
+                   th:href="@{/admin/editProduct(id=${p.id})}">
+                    Edit
+                </a>
+
+                <form method="post"
+                      th:action="@{/admin/delete}"
+                      style="display:inline;">
+
+                    <input type="hidden"
+                           name="id"
+                           th:value="${p.id}">
+
+                    <button type="submit"
+                            class="btn btn-danger btn-sm"
+                            onclick="return confirm('Delete this product ?')">
+                        Delete
+                    </button>
+
+                </form>
+
+            </td>
+
+        </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+
+</body>
+</html>
